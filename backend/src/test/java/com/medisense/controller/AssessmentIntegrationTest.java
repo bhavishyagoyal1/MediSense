@@ -23,7 +23,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "app.gemini.api-key=",
+        "app.medical-source.medlineplus.enabled=false"
+})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class AssessmentIntegrationTest {

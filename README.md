@@ -1,400 +1,409 @@
-# MediSense — AI-Powered Health Assessment & Triage Platform
+# MediSense — AI-Powered Health Guidance & Clinical Triage Platform
 
-A full-stack clinical health guidance platform that combines **Google Gemini AI**, evidence-based medical knowledge from accredited sources, an **independent emergency triage engine**, and **real-time hospital discovery** — built with Spring Boot, React, and MySQL.
+A production-grade, educational full-stack healthcare triage and guidance platform. MediSense combines **Google Gemini AI**, evidence-based medical knowledge from accredited sources (**MedlinePlus**, **NHS UK**, **WHO**), an **independent physiological emergency triage circuit-breaker**, and **real-time healthcare facility discovery** via **OpenStreetMap** — engineered with Spring Boot 3, React 19, and MySQL.
 
 ![MediSense Screenshot](screen.png)
+
+[![Backend Tests](https://img.shields.io/badge/JUnit5%20Tests-53%20Passing-brightgreen)]()
+[![Java](https://img.shields.io/badge/Java-17%20LTS-orange)]()
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-brightgreen)]()
+[![React](https://img.shields.io/badge/React-19.1.0-blue)]()
+[![Vite](https://img.shields.io/badge/Vite-8.3.2-purple)]()
+[![Database](https://img.shields.io/badge/Database-MySQL%208.0+-blue)]()
+[![Deployment](https://img.shields.io/badge/Deployment-Vercel%20%2B%20Koyeb-informational)]()
+
+> ⚠️ **Educational Health Guidance Disclaimer:** MediSense is an academic and educational decision-support project. It is **not** a certified medical diagnostic device. User authentication is not currently implemented — **never enter real patient data or protected health information (PHI)**. Information provided is for preliminary triage support and must be evaluated by a licensed healthcare professional. Never ignore emergency symptoms.
 
 ---
 
 ## Table of Contents
 
-- [Overview](#overview)
+- [Core Principles](#core-principles)
 - [Key Features](#key-features)
 - [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
-- [Project Structure](#project-structure)
+- [System Architecture](#system-architecture)
+- [Repository Structure](#repository-structure)
 - [Prerequisites](#prerequisites)
-- [Installation & Setup](#installation--setup)
+- [Local Setup & Installation](#local-setup--installation)
 - [Environment Variables](#environment-variables)
-- [Running the Application](#running-the-application)
-- [API Endpoints](#api-endpoints)
-- [Database](#database)
-- [Testing](#testing)
-- [Documentation](#documentation)
+- [Automated Testing Suite (53 Tests)](#automated-testing-suite-53-tests)
+- [API Reference](#api-reference)
+- [Database Schema & Migrations](#database-schema--migrations)
+- [Deployment Guide (Vercel & Koyeb)](#deployment-guide-vercel--koyeb)
+- [Security Audit & Privacy Considerations](#security-audit--privacy-considerations)
 - [Future Improvements](#future-improvements)
-- [Contributing](#contributing)
 
 ---
 
-## Overview
+## Core Principles
 
-Searching symptoms online often triggers severe health anxiety due to alarmist or speculative results. **MediSense** solves this with a clinically responsible approach:
+Searching symptoms online often triggers severe anxiety ("cyberchondria") due to alarmist or speculative algorithmic conclusions. MediSense solves this problem with four foundational engineering principles:
 
-1. **Independent Emergency Triage** — Critical red flags (chest pain + breathing difficulty, sudden speech impairment, severe trauma) trigger immediate emergency directives *before* any AI processing. AI is never permitted to downgrade an emergency.
-2. **Evidence-Grounded AI Assessment** — Google Gemini analyzes symptoms using strict JSON schema constraints, grounded with traceable clinical evidence from **MedlinePlus (NIH)**, **NHS UK**, and **WHO**.
-3. **Graceful Degradation** — If the Gemini API is unavailable or unconfigured, MediSense returns curated medical guidance from its knowledge base rather than fabricating responses.
-4. **Free Hospital Discovery** — Nearby healthcare facilities are discovered via **OpenStreetMap** (Nominatim + Overpass API) — completely free, no API key required.
-
-> **Disclaimer:** MediSense is an educational project. It is not a certified diagnostic device. Information provided is for triage support and must be evaluated by a healthcare professional.
+1. **Independent Emergency Circuit-Breaker:** Critical physiological red flags (e.g., chest pain with respiratory distress, sudden facial or speech impairment, coughing blood) immediately trigger emergency directives (dial 112 / 911; ambulance transport) **before and independently of** any AI processing. An AI model is **never** permitted to downgrade or delay an emergency.
+2. **Grounded Medical Evidence:** Precautions and guidance are never fabricated. They are retrieved from accredited public medical authorities (**MedlinePlus - U.S. NLM**, **NHS England**, **World Health Organization**), complete with traceable titles, review dates, and direct links.
+3. **Structured Gemini Assessment:** Patient symptoms and retrieved evidence are processed using Google Gemini with strict JSON schema constraints. Possible conditions are categorized as educational possibilities, never confirmed diagnoses. Arbitrary probability percentages are strictly rejected.
+4. **Graceful Fallback & Honest Failure:** If the Gemini API is unconfigured, rate-limited, or unavailable, MediSense returns an explicit `PREDICTION_UNAVAILABLE` or `AI_CONSENT_DECLINED` status and safely delivers curated medical knowledge rather than hallucinating an AI response.
+5. **No Docker Overhead:** The entire application runs natively on lightweight runtimes (Java 17 LTS and Node.js), avoiding container overhead during development and cloud deployment.
 
 ---
 
 ## Key Features
 
 | Feature | Description |
-|---------|-------------|
-| **Symptom Assessment** | Multi-step clinical intake with patient demographics, vitals, symptom selection, and free-text description |
-| **AI Clinical Analysis** | Google Gemini-powered assessment with structured JSON output — possible conditions, guidance, and care level |
-| **Emergency Triage Engine** | Rule-based physiological safety engine that runs independently of AI — detects 15+ red-flag patterns |
-| **Medical Knowledge Base** | 14 curated clinical topics from MedlinePlus, NHS, and WHO with traceable provenance |
-| **Hospital Finder** | GPS-based or city-search healthcare facility discovery using OpenStreetMap (free, no API key) |
-| **Voice Input** | Browser-native Web Speech API for hands-free symptom description |
-| **Assessment History** | Persistent storage with unique reference IDs (e.g., `MS-20261127-KM7B6`) |
-| **Print / Export** | Clinical intake summaries can be printed or saved as PDF |
-| **Responsive Design** | Full mobile and desktop support with accessible clinical typography |
+|---|---|
+| **Comprehensive Clinical Intake** | Captures patient demographics, age, sex, vitals (temperature, heart rate, BP), symptom duration, severity, and medical history |
+| **Emergency Triage Engine** | 15+ rule-based emergency evaluations that trigger instant ambulance directives and bypass AI latency |
+| **Grounded AI Analysis** | Google Gemini (default: `gemini-2.0-flash` / `gemini-1.5-flash`) synthesizes evidence into possible conditions and care recommendations |
+| **Medical Knowledge Base** | 14 curated clinical topics from MedlinePlus, NHS, and WHO with verified provenance |
+| **Free Hospital Finder** | Nearby healthcare facility discovery using OpenStreetMap (Nominatim + Overpass API) — **completely free, no API key required** |
+| **Patient Privacy Controls** | Anonymous assessment option (no personal identifiers stored); cryptographic SHA-256 IP hashing for audit trails |
+| **Browser Speech-to-Text** | Native Web Speech API integration for hands-free symptom narration |
+| **Print & PDF Export** | Clean clinical intake summary export for consultation with a medical professional |
+| **Responsive Clinical UI** | Accessible healthcare typography and design tokens (`DESIGN.md`), fully responsive across mobile and desktop |
 
 ---
 
 ## Technology Stack
 
 ### Backend
-| Technology | Purpose |
-|------------|---------|
-| Java 17 LTS | Runtime |
-| Spring Boot 3.3.4 | Application framework |
-| Spring JDBC / JdbcTemplate | Database access with parameterized queries |
-| Flyway | Automated database migrations (4 versioned migrations) |
-| Bean Validation | DTO validation (`@Valid`, `@NotBlank`, `@Size`) |
-| JUnit 5 + Mockito | Unit and integration testing |
+- **Language:** Java 17 LTS
+- **Framework:** Spring Boot 3.3.4 (`web`, `jdbc`, `validation`, `actuator`)
+- **Data Access:** Spring `JdbcTemplate` with parameterized queries (no ORM overhead)
+- **Migrations:** Flyway Database Migrations (`flyway-core`, `flyway-mysql`)
+- **Testing:** JUnit 5, Mockito, Spring Boot Test, H2 In-Memory Database (53 automated tests)
+- **Build System:** Apache Maven with Maven Wrapper (`./mvnw`)
 
 ### Frontend
-| Technology | Purpose |
-|------------|---------|
-| React 19 | UI library |
-| Vite 8 | Build tool and dev server |
-| React Router 7 | Client-side routing |
-| Vanilla CSS3 | Custom responsive design system |
-| Web Speech API | Browser-native speech-to-text |
+- **Library:** React 19.1.0
+- **Build Tool:** Vite 8.3.2
+- **Routing:** React Router DOM 7
+- **Styling:** Custom CSS3 Design System (lightweight, zero runtime CSS-in-JS dependencies)
+- **Speech API:** Browser-native Web Speech Recognition
 
-### External Services
-| Service | Purpose | API Key Required? |
-|---------|---------|-------------------|
-| Google Gemini API | AI-powered clinical assessment | Optional (free tier available) |
-| OpenStreetMap Nominatim | Geocoding and hospital search | No |
-| OpenStreetMap Overpass | Healthcare facility queries | No |
-
-### Database
-| Technology | Purpose |
-|------------|---------|
-| MySQL 8.0+ | Relational data storage |
+### External Integrations
+- **AI Assessment:** Google Gemini REST API (`generateContent`)
+- **Healthcare Discovery:** OpenStreetMap (Nominatim Geocoding + Overpass API)
+- **Medical References:** MedlinePlus Web Service (U.S. National Library of Medicine)
 
 ---
 
-## Architecture
+## System Architecture
 
 ```
-┌─────────────────────────────────────────────┐
-│          React 19 Frontend (Vite)            │
-│  Pages: Home, Assessment, Results,          │
-│         Hospitals, About                     │
-└─────────────────┬───────────────────────────┘
-                  │ REST API (JSON over HTTP)
-                  ▼
-┌─────────────────────────────────────────────┐
-│     Spring Boot 3 REST Controllers          │
-│  ├── AssessmentController  /api/v1/assessments │
-│  ├── HospitalController   /api/v1/hospitals    │
-│  └── HealthController     /api/v1/health       │
-└─────────────────┬───────────────────────────┘
-                  ▼
-┌─────────────────────────────────────────────┐
-│     Orchestration & Safety Layer            │
-│  ├── TriageEngine (Emergency red-flags)     │
-│  ├── MedicalKnowledgeService (Evidence)     │
-│  ├── GeminiAssessmentService (AI)           │
-│  └── OpenStreetMapHospitalService (Nearby)  │
-└─────────────────┬───────────────────────────┘
-                  ▼
-┌─────────────────────────────────────────────┐
-│     Persistence (Spring JDBC)               │
-│  ├── AssessmentRepository                   │
-│  ├── MedicalKnowledgeRepository             │
-│  └── AuditRepository                        │
-└─────────────────┬───────────────────────────┘
-                  ▼
-┌─────────────────────────────────────────────┐
-│     MySQL 8.0+ (Flyway-managed schema)      │
-│  10 tables across 4 versioned migrations    │
-└─────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────┐
+│               React 19 Frontend (Vite)                 │
+│   Pages: Home, Assessment, Loading, Results, Hospitals │
+└───────────────────────────┬────────────────────────────┘
+                            │ REST API (JSON over HTTP)
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│            Spring Boot 3 REST Controllers              │
+│   ├── AssessmentController   /api/v1/assessments       │
+│   ├── HospitalController     /api/v1/hospitals         │
+│   └── HealthController       /api/v1/health            │
+└───────────────────────────┬────────────────────────────┘
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│           Orchestration & Clinical Safety              │
+│   ├── 1. TriageEngine (Rule-based emergency breaker)   │
+│   ├── 2. MedicalKnowledgeService (MedlinePlus, NHS)    │
+│   ├── 3. GeminiAssessmentService (Structured AI)       │
+│   └── 4. OpenStreetMapHospitalService (Free discovery) │
+└───────────────────────────┬────────────────────────────┘
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│              Persistence (Spring JDBC)                 │
+│   ├── JdbcAssessmentRepository                         │
+│   ├── JdbcMedicalKnowledgeRepository                   │
+│   └── JdbcAuditRepository                              │
+└───────────────────────────┬────────────────────────────┘
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│           MySQL 8.0+ (Flyway-Managed Schema)           │
+│   10 relational tables across 4 versioned migrations   │
+└────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Project Structure
+## Repository Structure
 
 ```
 MediSense/
-├── backend/                          # Spring Boot backend
-│   ├── pom.xml                       # Maven build config
-│   ├── mvnw / mvnw.cmd              # Maven wrapper scripts
-│   ├── .mvn/                         # Maven wrapper JAR
+├── backend/                                   # Spring Boot 3 Java backend
+│   ├── pom.xml                                # Maven build specification
+│   ├── mvnw / mvnw.cmd                        # Maven wrapper scripts
+│   ├── .mvn/wrapper/                          # Maven wrapper binaries
+│   ├── src/main/java/com/medisense/
+│   │   ├── MediSenseApplication.java          # Application entrypoint & .env loader
+│   │   ├── config/                            # CORS (WebConfig), RestClientConfig
+│   │   ├── controller/                        # REST endpoints (Assessment, Hospital, Health)
+│   │   ├── dto/                               # Typed request & response records
+│   │   ├── exception/                         # GlobalExceptionHandler & error models
+│   │   ├── integration/                       # OpenStreetMap, MedlinePlus, Google Places
+│   │   ├── model/                             # Domain models & enumerations
+│   │   ├── repository/                        # JDBC repositories & row mappers
+│   │   └── service/                           # Assessment, Triage, Gemini, Audit services
+│   ├── src/main/resources/
+│   │   ├── application.yml                    # Configuration & environment bindings
+│   │   └── db/migration/                      # Versioned Flyway SQL migrations (V1–V4)
+│   └── src/test/                              # 53 automated unit & integration tests
+│
+├── medisense-react/                           # React 19 + Vite frontend
+│   ├── package.json                           # Dependencies & build scripts
+│   ├── vite.config.js                         # Vite build configuration
+│   ├── vercel.json                            # Vercel SPA route rewrite rules
+│   ├── index.html                             # Single page entrypoint
+│   ├── public/                                # Public assets (favicon, images, icons)
 │   └── src/
-│       ├── main/java/com/medisense/
-│       │   ├── MediSenseApplication.java
-│       │   ├── config/               # CORS, RestTemplate config
-│       │   ├── controller/           # REST controllers
-│       │   ├── dto/                  # Request/Response DTOs
-│       │   ├── exception/            # Global exception handler
-│       │   ├── integration/          # OpenStreetMap, Google Places, MedlinePlus
-│       │   ├── model/                # Domain models
-│       │   ├── repository/           # JDBC repositories
-│       │   └── service/              # Business logic, Triage, Gemini AI
-│       ├── main/resources/
-│       │   ├── application.yml       # App configuration
-│       │   ├── data/                 # Seed data (medical topics)
-│       │   └── db/migration/         # Flyway SQL migrations (V1–V4)
-│       └── test/                     # Unit & integration tests
+│       ├── App.jsx                            # Router configuration
+│       ├── main.jsx                           # React DOM mount
+│       ├── index.css                          # Clinical design system & tokens
+│       ├── components/                        # Header, Footer, ScrollToTop
+│       ├── context/                           # AppContext (state persistence)
+│       ├── pages/                             # Page components (Home, Assessment, etc.)
+│       └── services/api.js                    # Backend REST API client
 │
-├── medisense-react/                  # React frontend
-│   ├── package.json
-│   ├── vite.config.js
-│   ├── index.html
-│   ├── public/                       # Static assets (images, icons)
-│   └── src/
-│       ├── App.jsx                   # Router setup
-│       ├── main.jsx                  # Entry point
-│       ├── index.css                 # Design system
-│       ├── components/               # Header, Footer, ScrollToTop
-│       ├── context/                  # App state management
-│       ├── pages/                    # All page components
-│       └── services/api.js           # Backend API client
+├── docs/                                      # Comprehensive technical documentation
+│   ├── API_REFERENCE.md                       # Complete REST API documentation
+│   ├── ARCHITECTURE_AND_DATA_FLOW.md          # Architectural deep-dive & flow diagrams
+│   ├── DATABASE_GUIDE.md                      # Database schemas, ER diagram & tables
+│   ├── EVALUATION_RUNBOOK.md                  # Test execution & verification guide
+│   ├── PROJECT_EXPLANATION_FOR_VIVA.md        # Academic explanation & viva preparation
+│   └── VIVA_QUESTIONS.md                      # Viva defense Q&A reference
 │
-├── docs/                             # Project documentation
-│   ├── API_REFERENCE.md
-│   ├── ARCHITECTURE_AND_DATA_FLOW.md
-│   ├── DATABASE_GUIDE.md
-│   └── ...
-│
-├── .env.example                      # Environment variable template
-├── .gitignore
-├── DESIGN.md                         # UI design tokens
-├── VIVA_DOCUMENTATION.md             # Academic documentation
-└── README.md
+├── .env.example                               # Safe environment template (no secrets)
+├── .gitignore                                 # Git exclusion rules (secrets, builds, IDE)
+├── DESIGN.md                                  # Design system tokens & aesthetic principles
+├── DEPLOYMENT.md                              # Complete Vercel & Render deployment guide
+└── README.md                                  # Repository overview
 ```
 
 ---
 
 ## Prerequisites
 
-| Requirement | Version | Check Command |
-|-------------|---------|---------------|
-| JDK | 17+ | `java -version` |
-| Node.js | 18+ LTS | `node -v` |
-| npm | 9+ | `npm -v` |
-| MySQL | 8.0+ | `mysql --version` |
+| Requirement | Minimum Version | Verification Command |
+|---|---|---|
+| **Java Development Kit (JDK)** | 17 LTS | `java -version` |
+| **Node.js** | 18+ LTS or 20+ LTS | `node -v` |
+| **npm** | 9+ | `npm -v` |
+| **MySQL Server** | 8.0+ | `mysql --version` |
 
 ---
 
-## Installation & Setup
+## Local Setup & Installation
 
-### 1. Clone the Repository
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/bhavishyagoyal1/MediSense.git
 cd MediSense
 ```
 
-### 2. Set Up MySQL Database
+### 2. Configure Database
+
+Log in to your local MySQL server and create the database:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS medisense;
+CREATE DATABASE IF NOT EXISTS medisense CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-> Flyway migrations will create all tables automatically on first run.
+> **Note:** Flyway automatically applies all 4 migrations (`V1` to `V4`) on backend boot.
 
 ### 3. Configure Environment Variables
+
+Copy the template:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and fill in your MySQL password and (optionally) your Gemini API key.
+Edit `.env` with your local MySQL password and optional Gemini API key:
 
-### 4. Install Frontend Dependencies
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=medisense
+DB_USERNAME=root
+DB_PASSWORD=your_actual_password
 
-```bash
-cd medisense-react
-npm install
-cd ..
+# Optional: Google Gemini API (leave blank for graceful knowledge-base fallback)
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-2.0-flash
 ```
 
----
-
-## Environment Variables
-
-Copy `.env.example` to `.env` and configure:
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `DB_HOST` | MySQL host | Yes |
-| `DB_PORT` | MySQL port | Yes (default: `3306`) |
-| `DB_NAME` | Database name | Yes (default: `medisense`) |
-| `DB_USERNAME` | MySQL username | Yes |
-| `DB_PASSWORD` | MySQL password | Yes |
-| `GEMINI_API_KEY` | Google Gemini API key ([Get one free](https://aistudio.google.com/)) | No — app works without it |
-| `GEMINI_MODEL` | Gemini model name | No (default: `gemini-2.0-flash`) |
-| `GEMINI_TIMEOUT_MS` | Gemini request timeout (ms) | No (default: `25000`) |
-| `VITE_API_BASE_URL` | Backend URL for the frontend | No (default: `http://localhost:8080/api/v1`) |
-
-> **Note:** Hospital discovery uses OpenStreetMap and requires no API key.
-
----
-
-## Running the Application
-
-### Start the Backend (Port 8080)
+### 4. Run Backend
 
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
 
-On Windows:
-```cmd
+*On Windows PowerShell:*
+```powershell
 cd backend
-mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 
-### Start the Frontend (Port 5173)
+Verify backend health at: [http://localhost:8080/api/v1/health](http://localhost:8080/api/v1/health)
+
+### 5. Run Frontend
+
+In a separate terminal:
 
 ```bash
 cd medisense-react
+npm install
 npm run dev
 ```
 
-### Access the Application
-
-Open **http://localhost:5173** in your browser.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ---
 
-## API Endpoints
+## Environment Variables
 
-### Health Check
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/v1/health` | System health status (database, AI, knowledge base) |
-
-### Assessments
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/v1/assessments` | Submit a symptom assessment |
-| `GET` | `/api/v1/assessments/{id}` | Get assessment by ID |
-| `GET` | `/api/v1/assessments/reference/{referenceId}` | Get assessment by reference ID |
-| `GET` | `/api/v1/assessments?page=0&size=10` | List assessments (paginated) |
-
-### Hospitals
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/v1/hospitals/nearby?latitude=...&longitude=...&radius=...` | Find nearby healthcare facilities |
-| `GET` | `/api/v1/hospitals/nearby?query=Mathura` | Search by city/address name |
-| `GET` | `/api/v1/hospitals/{placeId}` | Get facility details |
-| `GET` | `/api/v1/hospitals/health` | Hospital service status |
-
-### Example: Submit an Assessment
-
-```bash
-curl -X POST http://localhost:8080/api/v1/assessments \
-  -H "Content-Type: application/json" \
-  -d '{
-    "patientName": "Anonymous",
-    "age": 30,
-    "ageUnit": "YEARS",
-    "biologicalSex": "Male",
-    "reportedText": "Persistent headache and mild fever for 2 days",
-    "symptoms": ["Headache", "Fever"],
-    "severity": "Moderate",
-    "onsetDuration": "1–3 days",
-    "consentForAiProcessing": true
-  }'
-```
+| Variable | Description | Default / Example | Required? |
+|---|---|---|---|
+| `SERVER_PORT` / `PORT` | Backend HTTP port | `8080` (or dynamically assigned by Render) | Optional |
+| `DB_HOST` | MySQL hostname | `127.0.0.1` | **Yes** |
+| `DB_PORT` | MySQL port | `3306` | **Yes** |
+| `DB_NAME` | Database name | `medisense` | **Yes** |
+| `DB_USERNAME` | Database username | `root` | **Yes** |
+| `DB_PASSWORD` | Database password | `your_password` | **Yes** |
+| `DB_SSL_ENABLED` | Enable SSL for cloud MySQL | `false` (set `true` for cloud providers) | Optional |
+| `SPRING_DATASOURCE_URL` | Full JDBC URL override | (Constructed from `DB_*` vars if omitted) | Optional |
+| `GEMINI_API_KEY` | Google AI Studio API key | (Empty) | Optional (Safe fallback if missing) |
+| `GEMINI_MODEL` | Gemini model name | `gemini-2.0-flash` | Optional |
+| `GEMINI_TIMEOUT_MS` | Gemini request timeout (ms) | `25000` | Optional |
+| `FRONTEND_ORIGIN` | Allowed CORS origins | `http://localhost:5173,http://localhost:3000` | Optional |
+| `VITE_API_BASE_URL` | Frontend API URL | `http://localhost:8080/api/v1` | Optional |
 
 ---
 
-## Database
+## Automated Testing Suite (53 Tests)
 
-MediSense uses **MySQL 8.0+** with **Flyway** for automated schema management.
-
-### Migrations
-
-| Migration | Description |
-|-----------|-------------|
-| `V1__initial_schema.sql` | Core tables: `assessment`, `assessment_symptom`, `assessment_guidance`, `assessment_audit` |
-| `V2__medical_knowledge_and_provenance.sql` | Medical knowledge: `medical_source`, `medical_knowledge_topic`, `assessment_source_provenance`, `ai_assessment_metadata` |
-| `V3__expand_medical_knowledge_topics.sql` | Expands knowledge base to 14 curated clinical topics |
-| `V4__patient_intake_and_live_evidence.sql` | Patient intake fields and live evidence provenance |
-
-> All migrations run automatically on application startup. No manual SQL execution required.
-
----
-
-## Testing
-
-The backend includes unit and integration tests:
+The backend features an automated test suite with **53 unit and integration tests** covering triage rules, evidence grounding, AI failure modes, and end-to-end REST persistence:
 
 ```bash
 cd backend
 ./mvnw test
 ```
 
-Test coverage includes:
-- **TriageEngine** — Emergency red-flag detection logic
-- **AssessmentService** — End-to-end assessment orchestration
-- **GeminiAssessmentService** — AI integration and error handling
-- **MedicalKnowledgeService** — Knowledge base queries
-- **HospitalProviderService** — Hospital search functionality
-- **MedlinePlusSourceClient** — Medical source integration
-- **AssessmentIntegrationTest** — Full controller integration tests
+### Test Coverage Highlights:
+- **`TriageEngineTest` (10 tests):** Verifies critical physiological red flags (chest pain + dyspnea, stroke symptoms, pediatric fever thresholds, emergency overrides).
+- **`GeminiAssessmentServiceTest` (14 tests):** Tests prompt synthesis, JSON schema parsing, 429 rate-limiting, 401 auth failures, timeouts, pediatric aspirin contraindications, and evidence topical relevance checks.
+- **`AssessmentServiceTest` (6 tests):** Validates end-to-end assessment workflows, patient intake persistence, and AI opt-out.
+- **`HospitalProviderServiceTest` (7 tests):** Tests distance sorting, coordinate validation, and fallback mechanisms.
+- **`MedlinePlusSourceClientTest` (5 tests):** Validates XXE attack prevention, unapproved domain rejection, XML parsing, and connection timeouts.
+- **`AssessmentIntegrationTest` (7 tests):** Full Spring Boot MockMvc integration testing against an in-memory H2 database with Flyway migrations.
+- **`MedicalKnowledgeServiceTest` (4 tests):** Tests source provenance and evidence retrieval.
 
 ---
 
-## Documentation
+## API Reference
 
-Additional documentation is available in the `docs/` directory:
+### Health Check
 
-| Document | Description |
-|----------|-------------|
-| [API Reference](docs/API_REFERENCE.md) | Complete REST API documentation |
-| [Architecture & Data Flow](docs/ARCHITECTURE_AND_DATA_FLOW.md) | System architecture and data flow diagrams |
-| [Database Guide](docs/DATABASE_GUIDE.md) | Database schema and migration details |
-| [Evaluation Runbook](docs/EVALUATION_RUNBOOK.md) | Testing and evaluation procedures |
-| [Project Explanation](docs/PROJECT_EXPLANATION_FOR_VIVA.md) | Detailed project explanation |
+```http
+GET /api/v1/health
+```
+
+**Response (200 OK):**
+```json
+{
+  "success": true,
+  "data": {
+    "status": "UP",
+    "database": "HEALTHY",
+    "placesProvider": "CONFIGURED",
+    "modelService": "CONFIGURED (gemini-2.0-flash)",
+    "knowledgeBase": "ACTIVE (14 Curated Topics)"
+  }
+}
+```
+
+### Submit Clinical Assessment
+
+```http
+POST /api/v1/assessments
+Content-Type: application/json
+```
+
+```json
+{
+  "patientName": "Elena Rostova",
+  "isAnonymous": false,
+  "age": 34,
+  "ageUnit": "YEARS",
+  "biologicalSex": "FEMALE",
+  "medicalConditions": "Mild asthma",
+  "allergies": "Penicillin",
+  "reportedText": "Elevated body heat since yesterday, frontal headache, and mild shivering.",
+  "symptoms": ["Fever", "Headache", "Chills"],
+  "onsetDuration": "1–3 days",
+  "severity": "Moderate",
+  "temperature": 38.2,
+  "temperatureUnit": "C",
+  "consentForAiProcessing": true
+}
+```
+
+### Hospital Discovery (Free OpenStreetMap)
+
+```http
+GET /api/v1/hospitals/nearby?latitude=27.4925&longitude=77.6736&radius=10000
+GET /api/v1/hospitals/nearby?query=Mathura
+```
+
+For full endpoint documentation with request/response schemas, see [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md).
+
+---
+
+## Database Schema & Migrations
+
+Managed automatically via Flyway across 4 migrations:
+
+| Migration | File | Tables & Purpose |
+|---|---|---|
+| **V1** | `V1__initial_schema.sql` | `assessment`, `assessment_symptom`, `assessment_guidance`, `assessment_audit` |
+| **V2** | `V2__medical_knowledge_and_provenance.sql` | `medical_source`, `medical_knowledge_topic`, `assessment_source_provenance`, `ai_assessment_metadata` |
+| **V3** | `V3__expand_medical_knowledge_topics.sql` | Seeds 14 curated clinical topics from MedlinePlus, NHS England, and WHO |
+| **V4** | `V4__patient_intake_and_live_evidence.sql` | Extends `assessment` with vitals, demographics, and live evidence tracking |
+
+---
+
+## Deployment Guide (Vercel & Koyeb)
+
+MediSense is engineered for cloud deployment on free/starter tiers without any container overhead:
+
+- **Frontend on Vercel:** Deploy from the `medisense-react/` root directory using the Vite preset. Set `VITE_API_BASE_URL` to your Koyeb backend URL. SPA route rewrites are handled by `medisense-react/vercel.json`.
+- **Backend on Koyeb:** Deploy as a **Web Service using Native Cloud Native Buildpack** (**Strictly No Docker**). Koyeb detects Java 17 from `backend/system.properties` and `pom.xml`. Build command: `chmod +x mvnw && ./mvnw clean package -DskipTests`. Run command: `java -jar target/medisense-backend.jar`. Health check: `/api/v1/health` on port `8080`.
+- **Database on Cloud MySQL:** Use any managed MySQL provider (Aiven, TiDB Cloud, Clever Cloud, Railway). Flyway executes all migrations automatically on initial boot.
+
+📖 **For complete step-by-step instructions, see [`DEPLOYMENT.md`](DEPLOYMENT.md).**
+
+---
+
+## Security Audit & Privacy Considerations
+
+- **No Exposed Secrets:** Git history and tracked files are audited. All credentials (`DB_PASSWORD`, `GEMINI_API_KEY`) are managed exclusively through environment variables.
+- **Patient Privacy & Anonymization:** MediSense supports anonymous intake. IP addresses are cryptographically hashed using SHA-256 (truncated to 16 characters) before being recorded in `assessment_audit`.
+- **SQL Injection Prevention:** All SQL queries are executed via Spring's `JdbcTemplate` using prepared statements with parameter placeholders (`?`).
+- **Input Validation:** Incoming payloads are validated via Bean Validation annotations (`@Valid`, `@NotBlank`, `@Size`, `@Min`, `@Max`).
+- **Critical Notice on Missing Authentication:** MediSense is an educational decision-support prototype. It does **not** currently implement user authentication or authorization (e.g., JWT, OAuth2, session cookies). Reference IDs (`MS-YYYYMMDD-XXXX`) are publicly retrievable within the demo scope. **Real patient data or Protected Health Information (PHI) must never be entered.** Full HIPAA/GDPR compliance controls and user authentication must be implemented before any production clinical rollout.
 
 ---
 
 ## Future Improvements
 
-- User authentication and assessment history per user
-- Multi-language support for symptom intake
-- Real-time notification for critical triage levels
-- Integration with more medical knowledge databases
-- Appointment booking with nearby facilities
-- Progressive Web App (PWA) support for offline access
-- Admin dashboard for assessment analytics
+- [ ] User authentication with JWT & role-based access control (Patient / Doctor)
+- [ ] Push notifications for urgent care escalation
+- [ ] Multilingual symptom intake (Hindi, Spanish, French)
+- [ ] Telemedicine appointment booking integration with nearby facilities
+- [ ] Progressive Web App (PWA) offline triage capabilities
 
 ---
 
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -m 'feat: add your feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
----
-
-<p align="center">Built with ❤️ for better health awareness</p>
+<p align="center">Made with ❤️ for transparent, medically grounded health guidance</p>

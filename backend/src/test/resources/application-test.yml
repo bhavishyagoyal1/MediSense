@@ -15,6 +15,9 @@ spring:
     locations: classpath:db/migration
 
 app:
+  medical-source:
+    medlineplus:
+      enabled: false
   cors:
     allowed-origins: http://localhost:5173
   gemini:
